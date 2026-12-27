@@ -21,6 +21,10 @@ class Credentials(BaseModel):
     password: str = Field(min_length=8, max_length=128)
 
 
+class UserOut(BaseModel):
+    id: int
+
+
 def hash_password(password, salt=None):
     salt = salt or secrets.token_bytes(16)
     digest = hashlib.scrypt(password.encode(), salt=salt, n=2**14, r=8, p=1)
@@ -32,7 +36,7 @@ def check_password(password, stored):
     return hmac.compare_digest(hash_password(password, salt), stored)
 
 
-@router.post("/signup", status_code=201)
+@router.post("/signup", status_code=201, response_model=UserOut)
 def signup(body: Credentials):
     try:
         with get_connection() as conn:
