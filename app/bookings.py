@@ -77,15 +77,20 @@ def cancel(booking_id: int, user_id: int = Depends(current_user)):
     return {"booking_id": booking_id, "refund_paise": refund}
 
 
+MY_BOOKINGS_SQL = (
+    "SELECT id, event_id, amount_paise, expires_at, refunded_at, "
+    "CASE WHEN status = 'pending' AND expires_at <= now() "
+    "THEN 'expired' ELSE status END AS status "
+    "FROM bookings WHERE user_id = %s ORDER BY id DESC"
+)
+
+
 @router.get("/bookings")
 def my_bookings(user_id: int = Depends(current_user)):
     with get_connection() as conn:
         cursor = conn.cursor(row_factory=dict_row)
         return cursor.execute(
-            "SELECT id, event_id, amount_paise, expires_at, refunded_at, "
-            "CASE WHEN status = 'pending' AND expires_at <= now() "
-            "THEN 'expired' ELSE status END AS status "
-            "FROM bookings WHERE user_id = %s ORDER BY id DESC",
+            MY_BOOKINGS_SQL,
             (user_id,),
         ).fetchall()
 
