@@ -45,6 +45,15 @@ def signup(body: Credentials):
     return {"id": row[0]}
 
 
+def create_token(user_id):
+    expires = datetime.now(timezone.utc) + timedelta(hours=1)
+    return jwt.encode(
+        {"sub": str(user_id), "exp": expires},
+        os.environ["SECRET_KEY"],
+        algorithm="HS256",
+    )
+
+
 @router.post("/login")
 def login(body: Credentials):
     with get_connection() as conn:
@@ -54,11 +63,7 @@ def login(body: Credentials):
         ).fetchone()
     if not row or not check_password(body.password, row[1]):
         raise HTTPException(401, "Wrong email or password")
-    expires = datetime.now(timezone.utc) + timedelta(hours=1)
-    token = jwt.encode(
-        {"sub": str(row[0]), "exp": expires}, os.environ["SECRET_KEY"], algorithm="HS256"
-    )
-    return {"token": token}
+    return {"token": create_token(row[0])}
 
 
 def current_user(creds: HTTPAuthorizationCredentials = Depends(bearer)):
