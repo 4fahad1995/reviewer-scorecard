@@ -64,15 +64,15 @@ def list_events(search: str = Query("", max_length=200, pattern=NO_NUL)):
 def edit_event(event_id: int, body: EventChange, user_id: int = Depends(current_user)):
     require_future(body.starts_at)
     with get_connection() as conn:
-        event = conn.execute(
+        row = conn.execute(
             "SELECT organiser_id, starts_at <= clock_timestamp() "
             "FROM events WHERE id = %s FOR NO KEY UPDATE", (event_id,)
         ).fetchone()
-        if not event:
+        if not row:
             raise HTTPException(404, "Event not found")
-        if event[0] != user_id:
+        if row[0] != user_id:
             raise HTTPException(403, "Only the organiser can edit this event")
-        if event[1]:
+        if row[1]:
             raise HTTPException(409, "Event already started")
         conn.execute(
             "UPDATE events SET name = COALESCE(%s, name), "
