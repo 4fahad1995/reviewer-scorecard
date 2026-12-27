@@ -58,7 +58,7 @@ a seat limit race I had written by accident.
 
 ## Check it yourself
 
-- [All pull requests](https://github.com/4fahad1995/ticket-booking-api/pulls?q=is%3Apr)
+- [All pull requests](https://github.com/4fahad1995/reviewer-scorecard/pulls?q=is%3Apr)
 - [Results for every run](eval/results.csv)
 - [Scoring rules](eval/SCORING.md)
 - [My reviewer script](eval/review.py) (uses local paths and needs an NVIDIA key)
